@@ -11,23 +11,29 @@ Aplicación Rails simple para consumir la API local de Ollama/DeepSeek con una i
 
 ## 🚀 Instalación
 
-### Opción A: Con Docker (Recomendado - Sin instalar Ruby)
+### Opción A: Con Docker (Recomendado - Sin instalar Ruby ni Ollama)
 
-Si no quieres instalar Ruby ni dependencias en tu máquina:
+**¡Todo automático!** Solo necesitas Docker instalado:
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/TU_USUARIO/mini_llm_rails.git
+git clone https://github.com/illuminaki/mini_llm_rails.git
 cd mini_llm_rails
 
-# 2. Asegurarte de que Ollama esté corriendo en tu host
-sudo systemctl status ollama
+# 2. Levantar con Docker (descarga modelo automáticamente)
+docker compose up --build
 
-# 3. Levantar con Docker
-docker-compose up --build
+# 3. Esperar a que se descargue el modelo (primera vez: ~2-5 minutos)
+# Verás: "⬇️  Descargando modelo deepseek-r1:1.5b..."
 
-# 4. Abrir http://localhost:3000
+# 4. Cuando veas "✅ Modelo descargado!" abrir http://localhost:3000
 ```
+
+**Nota**: La primera vez tardará en descargar:
+- Imágenes de Docker (Ruby + Ollama)
+- Modelo de IA (~1.1 GB)
+
+Las siguientes veces será instantáneo.
 
 📖 **Guía completa de Docker**: Ver [DOCKER.md](DOCKER.md)
 

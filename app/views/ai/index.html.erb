@@ -245,7 +245,7 @@
       Modelo: <code><%= OLLAMA_MODEL %></code>
     </div>
     
-    <% if @chat_history.present? %>
+    <% if @chat_history.present? && @chat_history.any? %>
       <%= button_to "🗑️ Limpiar historial", clear_history_path, method: :delete, 
           class: "clear-button", 
           data: { turbo_confirm: "¿Estás seguro de limpiar todo el historial?" } %>

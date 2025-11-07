@@ -29,11 +29,11 @@ class AiController < ApplicationController
       
       response = client.chat(messages: messages, stream: false)
       
-      # Agregar al historial
+      # Agregar al historial (usar string para timestamp para serialización)
       session[:chat_history] << {
-        prompt: prompt,
-        response: response,
-        timestamp: Time.current
+        'prompt' => prompt,
+        'response' => response,
+        'timestamp' => Time.current.strftime("%H:%M:%S")
       }
       
       @chat_history = session[:chat_history]

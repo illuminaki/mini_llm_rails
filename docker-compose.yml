@@ -1,27 +1,67 @@
-version: '3.8'
-
 services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - mini_llm_network
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # Iniciar Ollama en segundo plano
+        /bin/ollama serve &
+        
+        # Esperar a que Ollama esté listo
+        echo "⏳ Esperando a que Ollama inicie..."
+        until curl -s http://localhost:11434/api/tags > /dev/null 2>&1; do
+          sleep 2
+        done
+        echo "✅ Ollama está listo!"
+        
+        # Descargar el modelo si no existe
+        MODEL=$${OLLAMA_MODEL:-deepseek-r1:1.5b}
+        echo "📦 Verificando modelo: $$MODEL"
+        
+        if ollama list | grep -q "$$MODEL"; then
+          echo "✅ El modelo $$MODEL ya está descargado"
+        else
+          echo "⬇️  Descargando modelo $$MODEL..."
+          ollama pull "$$MODEL"
+          echo "✅ Modelo $$MODEL descargado!"
+        fi
+        
+        echo "🎉 Ollama listo en http://localhost:11434"
+        
+        # Mantener el proceso corriendo
+        wait
+
   web:
     build: .
-    command: bash -c "rm -f tmp/pids/server.pid && rails server -b 0.0.0.0"
+    container_name: mini_llm_rails
+    depends_on:
+      - ollama
     volumes:
       - .:/rails
       - bundle_cache:/usr/local/bundle
     ports:
       - "3000:3000"
     environment:
-      - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
+      - OLLAMA_HOST=http://ollama:11434
       - OLLAMA_MODEL=${OLLAMA_MODEL:-deepseek-r1:1.5b}
       - RAILS_ENV=development
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     stdin_open: true
     tty: true
     networks:
       - mini_llm_network
+    restart: unless-stopped
 
 volumes:
   bundle_cache:
+  ollama_data:
 
 networks:
   mini_llm_network:

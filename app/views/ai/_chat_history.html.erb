@@ -1,19 +1,20 @@
-<% if chat_history.present? %>
+<% if chat_history.present? && chat_history.any? %>
   <% chat_history.reverse.each_with_index do |turn, index| %>
+    <% next if turn.nil? || turn['prompt'].blank? %>
     <div class="chat-turn" data-index="<%= chat_history.length - index %>">
       <div class="user-message">
         <div class="message-header">
           <strong>🧑 Tú:</strong>
-          <span class="timestamp"><%= turn[:timestamp].strftime("%H:%M:%S") rescue "" %></span>
+          <span class="timestamp"><%= turn['timestamp'] || turn[:timestamp] || '' %></span>
         </div>
-        <div class="message-content"><%= turn[:prompt] %></div>
+        <div class="message-content"><%= turn['prompt'] || turn[:prompt] %></div>
       </div>
       
       <div class="assistant-message">
         <div class="message-header">
           <strong>🤖 Asistente:</strong>
         </div>
-        <div class="message-content"><%= turn[:response] %></div>
+        <div class="message-content"><%= turn['response'] || turn[:response] %></div>
       </div>
     </div>
   <% end %>

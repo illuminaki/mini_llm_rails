@@ -20,7 +20,8 @@ RUN apt-get update -qq && \
 
 # Set environment variables
 ENV RAILS_ENV="development" \
-    BUNDLE_PATH="/usr/local/bundle"
+    BUNDLE_PATH="/usr/local/bundle" \
+    PATH="/usr/local/bundle/bin:${PATH}"
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
@@ -29,6 +30,10 @@ RUN bundle install
 # Copy application code
 COPY . .
 
+# Copy entrypoint script
+COPY docker-entrypoint.sh /usr/bin/
+RUN chmod +x /usr/bin/docker-entrypoint.sh
+
 # Create necessary directories and set permissions
 RUN mkdir -p tmp/pids log storage && \
     chmod -R 755 tmp log storage
@@ -36,5 +41,8 @@ RUN mkdir -p tmp/pids log storage && \
 # Expose port 3000
 EXPOSE 3000
 
+# Set entrypoint
+ENTRYPOINT ["docker-entrypoint.sh"]
+
 # Start the server
-CMD ["rails", "server", "-b", "0.0.0.0"]
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0"]

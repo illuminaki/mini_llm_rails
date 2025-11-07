@@ -1,6 +1,6 @@
 # 🐳 Guía de Docker - Mini LLM Rails
 
-Esta guía te permite ejecutar la aplicación **sin instalar Ruby, Rails ni ninguna dependencia** en tu máquina local.
+Esta guía te permite ejecutar la aplicación **sin instalar Ruby, Rails, Ollama ni ninguna dependencia** en tu máquina local. Todo corre en Docker.
 
 ## 📋 Requisitos previos
 
@@ -8,7 +8,8 @@ Solo necesitas tener instalado:
 
 1. **Docker** - [Instalar Docker](https://docs.docker.com/get-docker/)
 2. **Docker Compose** - Viene incluido con Docker Desktop
-3. **Ollama corriendo en tu máquina host** (no en Docker)
+
+**¡Eso es todo!** Ollama también se ejecutará en Docker.
 
 ## 🚀 Inicio rápido
 
@@ -19,29 +20,45 @@ git clone https://github.com/TU_USUARIO/mini_llm_rails.git
 cd mini_llm_rails
 ```
 
-### 2. Verificar que Ollama esté corriendo
+### 2. Levantar los contenedores
 
 ```bash
-# En tu máquina host (NO en Docker)
-sudo systemctl status ollama
-
-# Probar el endpoint
-curl http://127.0.0.1:11434/api/tags
+# Construir y levantar todos los servicios (Rails + Ollama)
+docker compose up --build
 ```
 
-### 3. Construir y levantar los contenedores
+La primera vez tardará unos minutos en:
+- Descargar las imágenes de Docker (Ruby y Ollama)
+- Instalar las gemas de Rails
+- Iniciar Ollama
+
+### 3. Descargar el modelo de Ollama
+
+En otra terminal, ejecuta:
 
 ```bash
-docker-compose up --build
+# Descargar el modelo (esto puede tardar varios minutos)
+./setup-ollama.sh
 ```
 
-La primera vez tardará unos minutos en descargar la imagen de Ruby e instalar las gemas.
+O manualmente:
+
+```bash
+# Entrar al contenedor de Ollama
+docker exec -it ollama bash
+
+# Descargar el modelo
+ollama pull deepseek-r1:1.5b
+
+# Salir
+exit
+```
 
 ### 4. Abrir en el navegador
 
 Visita: **http://localhost:3000**
 
-¡Listo! La aplicación está corriendo sin necesidad de instalar Ruby en tu máquina.
+¡Listo! La aplicación está corriendo completamente en Docker sin necesidad de instalar nada en tu máquina.
 
 ## 🛠️ Comandos útiles
 
