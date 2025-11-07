@@ -1,0 +1,8 @@
+<%= form_with url: ai_chat_path, method: :post, id: "chat-form" do |f| %>
+  <%= text_area_tag :prompt, "", rows: 3, required: true, 
+      placeholder: "Escribe tu pregunta aquí...", 
+      class: "chat-input",
+      autofocus: true %>
+  
+  <%= submit_tag "Enviar", class: "button", data: { turbo_submits_with: "Enviando..." } %>
+<% end %>

@@ -1,0 +1,11 @@
+<% if defined?(success) && success %>
+  <div class="flash success">
+    ✓ <%= success %>
+  </div>
+<% end %>
+
+<% if defined?(error) && error %>
+  <div class="flash error">
+    ✗ <%= error %>
+  </div>
+<% end %>
