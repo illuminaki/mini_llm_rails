@@ -1,19 +1,19 @@
-# Mini LLM Rails 🤖
+# Mini LLM Rails
 
 Aplicación Rails simple para consumir la API local de Ollama/DeepSeek con una interfaz de chat interactiva que **no recarga la página** usando Hotwire/Turbo.
 
-## 📋 Requisitos
+## Requisitos
 
 - **Ruby**: 3.2.3 (gestionado con RVM)
 - **Rails**: 7.1.3
 - **Ollama**: Instalado y corriendo localmente
 - **Modelo DeepSeek**: `deepseek-r1:1.5b` (o el modelo que prefieras)
 
-## 🚀 Instalación
+## Instalación
 
 ### Opción A: Con Docker (Recomendado - Sin instalar Ruby ni Ollama)
 
-**¡Todo automático!** Solo necesitas Docker instalado:
+**Todo automático!** Solo necesitas Docker instalado:
 
 ```bash
 # 1. Clonar el repositorio
@@ -24,9 +24,9 @@ cd mini_llm_rails
 docker compose up --build
 
 # 3. Esperar a que se descargue el modelo (primera vez: ~2-5 minutos)
-# Verás: "⬇️  Descargando modelo deepseek-r1:1.5b..."
+# Verás: "Descargando modelo deepseek-r1:1.5b..."
 
-# 4. Cuando veas "✅ Modelo descargado!" abrir http://localhost:3000
+# 4. Cuando veas "Modelo descargado!" abrir http://localhost:3000
 ```
 
 **Nota**: La primera vez tardará en descargar:
@@ -35,7 +35,7 @@ docker compose up --build
 
 Las siguientes veces será instantáneo.
 
-📖 **Guía completa de Docker**: Ver [DOCKER.md](DOCKER.md)
+**Guía completa de Docker**: Ver [DOCKER.md](DOCKER.md)
 
 ### Opción B: Instalación local (Con Ruby/RVM)
 
@@ -71,7 +71,7 @@ bundle install
 bundle exec rspec
 ```
 
-## 🎯 Uso
+## Uso
 
 ### Iniciar el servidor
 
@@ -91,17 +91,17 @@ Visita: **http://localhost:3000**
 2. Haz clic en "Enviar"
 3. La respuesta aparece **sin recargar la página**
 4. El historial se mantiene durante tu sesión
-5. Puedes limpiar el historial con el botón "🗑️ Limpiar historial"
+5. Puedes limpiar el historial con el botón "Limpiar historial"
 
 ### Características del chat
 
-- ✅ **Sin recarga de página**: Usa Hotwire/Turbo para actualizaciones instantáneas
-- ✅ **Historial persistente**: Se guarda en tu sesión del navegador
-- ✅ **Timestamps**: Cada mensaje muestra la hora
-- ✅ **Interfaz limpia**: Mensajes de usuario y asistente diferenciados
-- ✅ **Auto-scroll**: El historial se mantiene visible
+- **Sin recarga de página**: Usa Hotwire/Turbo para actualizaciones instantáneas
+- **Historial persistente**: Se guarda en tu sesión del navegador
+- **Timestamps**: Cada mensaje muestra la hora
+- **Interfaz limpia**: Mensajes de usuario y asistente diferenciados
+- **Auto-scroll**: El historial se mantiene visible
 
-## ⚙️ Configuración
+## Configuración
 
 La aplicación usa variables de entorno para configurar Ollama:
 
@@ -136,7 +136,7 @@ OLLAMA_MODEL=deepseek-r1:1.5b
 
 Y usar la gema `dotenv-rails` para cargarlo automáticamente.
 
-## 🧪 Tests
+## Tests
 
 La aplicación incluye tests con RSpec, WebMock y Faraday:
 
@@ -154,7 +154,7 @@ bundle exec rspec spec/requests
 bundle exec rspec --format documentation
 ```
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### El servidor no responde
 
@@ -226,7 +226,7 @@ bundle install
 bundle exec rspec spec/services/ollama_client_spec.rb -fd
 ```
 
-## 📁 Estructura del proyecto
+## Estructura del proyecto
 
 ```
 mini_llm_rails/
@@ -250,7 +250,7 @@ mini_llm_rails/
 └── README.md
 ```
 
-## 🔄 Cambiar de /api/chat a /api/generate
+## Cambiar de /api/chat a /api/generate
 
 Si prefieres usar el endpoint de "completion" en lugar de "chat":
 
@@ -275,7 +275,7 @@ payload = {
 response_text = body['response']
 ```
 
-## 🎨 Personalización
+## Personalización
 
 ### Cambiar parámetros del modelo
 
@@ -294,13 +294,13 @@ DEFAULT_OPTIONS = {
 
 Edita `app/views/ai/index.html.erb` para personalizar colores, fuentes y layout.
 
-## 📚 Recursos adicionales
+## Recursos adicionales
 
 - [Documentación de Ollama](https://github.com/ollama/ollama/blob/main/docs/api.md)
 - [Modelos disponibles](https://ollama.ai/library)
 - [Rails Guides](https://guides.rubyonrails.org/)
 - [Faraday Documentation](https://lostisland.github.io/faraday/)
 
-## 📝 Licencia
+## Licencia
 
 Este proyecto es de código abierto y está disponible bajo la licencia MIT.
