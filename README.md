@@ -95,11 +95,13 @@ Visita: **http://localhost:3000**
 
 ### Características del chat
 
-- **Sin recarga de página**: Usa Hotwire/Turbo para actualizaciones instantáneas
-- **Historial persistente**: Se guarda en tu sesión del navegador
-- **Timestamps**: Cada mensaje muestra la hora
-- **Interfaz limpia**: Mensajes de usuario y asistente diferenciados
-- **Auto-scroll**: El historial se mantiene visible
+- **Sin recarga de página**: Usa Hotwire/Turbo para actualizaciones instantáneas.
+- **Persistencia en Base de Datos**: Historial guardado en SQLite (sin límite de cookies).
+- **Auto-scroll Inteligente**: El chat siempre muestra el último mensaje.
+- **Preloader "Thinking..."**: Feedback visual inmediato con animación.
+- **Validaciones de Seguridad**: Protección contra inyección y límites de contenido.
+- **Timestamps**: Cada mensaje muestra la hora.
+- **Interfaz Moderna**: Tema oscuro con glassmorphism e iconos profesionales.
 
 ## Configuración
 
@@ -290,16 +292,13 @@ DEFAULT_OPTIONS = {
 }.freeze
 ```
 
-### Estilos de la interfaz
-
-Edita `app/views/ai/index.html.erb` para personalizar colores, fuentes y layout.
-
 ## Recursos adicionales
 
 - [Documentación de Ollama](https://github.com/ollama/ollama/blob/main/docs/api.md)
 - [Modelos disponibles](https://ollama.ai/library)
 - [Rails Guides](https://guides.rubyonrails.org/)
 - [Faraday Documentation](https://lostisland.github.io/faraday/)
+
 
 ## Licencia
 

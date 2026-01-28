@@ -1,25 +1,7 @@
-<% if chat_history.present? && chat_history.any? %>
-  <% chat_history.reverse.each_with_index do |turn, index| %>
-    <% next if turn.nil? || turn['prompt'].blank? %>
-    <div class="chat-turn" data-index="<%= chat_history.length - index %>">
-      <div class="user-message">
-        <div class="message-header">
-          <strong>🧑 Tú:</strong>
-          <span class="timestamp"><%= turn['timestamp'] || turn[:timestamp] || '' %></span>
-        </div>
-        <div class="message-content"><%= turn['prompt'] || turn[:prompt] %></div>
-      </div>
-      
-      <div class="assistant-message">
-        <div class="message-header">
-          <strong>🤖 Asistente:</strong>
-        </div>
-        <div class="message-content"><%= turn['response'] || turn[:response] %></div>
-      </div>
-    </div>
-  <% end %>
+<% if messages.present? && messages.any? %>
+  <%= render partial: "ai/message", collection: messages %>
 <% else %>
-  <div class="empty-state">
-    <p>👋 ¡Hola! Escribe tu primera pregunta para comenzar.</p>
+  <div style="text-align: center; color: var(--text-secondary); margin-top: 2rem;">
+    <p>👋 Hello! Start a conversation with the AI...</p>
   </div>
 <% end %>

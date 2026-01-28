@@ -29,3 +29,8 @@
 
 en:
   hello: "Hello world"
+  footer:
+    about: "Building the future of local AI, one block at a time. Empowering developers with privacy-focused, open-source tools."
+    developed_by: "Developed by"
+    rights_reserved: "All rights reserved."
+    social_title: "Connect"

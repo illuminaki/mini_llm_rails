@@ -3,6 +3,7 @@
 require 'faraday'
 require 'faraday/retry'
 
+# Client for interacting with Ollama API
 class OllamaClient
   class OllamaError < StandardError; end
   class TimeoutError < OllamaError; end
@@ -25,18 +26,8 @@ class OllamaClient
   # @param options [Hash] Opciones adicionales para el modelo
   # @return [String] El contenido de la respuesta del modelo
   def chat(messages:, stream: false, **options)
-    payload = {
-      model: @model,
-      messages: messages,
-      stream: stream,
-      options: DEFAULT_OPTIONS.merge(options)
-    }
-
-    response = @connection.post('/api/chat') do |req|
-      req.headers['Content-Type'] = 'application/json'
-      req.body = payload.to_json
-    end
-
+    payload = build_payload(messages, stream, options)
+    response = perform_request(payload)
     handle_response(response)
   rescue Faraday::TimeoutError, Timeout::Error => e
     raise TimeoutError, "Timeout al conectar con Ollama: #{e.message}"
@@ -48,34 +39,50 @@ class OllamaClient
 
   private
 
-  def build_connection
-    Faraday.new(url: @host) do |f|
-      f.request :retry, {
-        max: 2,
-        interval: 0.5,
-        backoff_factor: 2,
-        exceptions: [Faraday::TimeoutError]
-      }
-      f.adapter Faraday.default_adapter
-      f.options.timeout = 30      # timeout de lectura
-      f.options.open_timeout = 10 # timeout de conexión
+  def build_payload(messages, stream, options)
+    {
+      model: @model,
+      messages: messages,
+      stream: stream,
+      options: DEFAULT_OPTIONS.merge(options)
+    }
+  end
+
+  def perform_request(payload)
+    @connection.post('/api/chat') do |req|
+      req.headers['Content-Type'] = 'application/json'
+      req.body = payload.to_json
     end
   end
 
-  def handle_response(response)
-    unless response.success?
-      raise OllamaError, "Error HTTP #{response.status}: #{response.body}"
+  def build_connection
+    Faraday.new(url: @host) do |f|
+      f.request :retry, retry_options
+      f.adapter Faraday.default_adapter
+      f.options.timeout = 120
+      f.options.open_timeout = 20
     end
+  end
+
+  def retry_options
+    {
+      max: 2,
+      interval: 0.5,
+      backoff_factor: 2,
+      exceptions: [Faraday::TimeoutError]
+    }
+  end
+
+  def handle_response(response)
+    raise OllamaError, "Error HTTP #{response.status}: #{response.body}" unless response.success?
 
     body = JSON.parse(response.body)
-    
+
     # La respuesta de /api/chat tiene este formato:
     # {"model":"...","created_at":"...","message":{"role":"assistant","content":"..."},"done":true}
     message = body.dig('message', 'content')
-    
-    if message.nil? || message.empty?
-      raise OllamaError, "Respuesta vacía del modelo. Body: #{body.inspect}"
-    end
+
+    raise OllamaError, "Respuesta vacía del modelo. Body: #{body.inspect}" if message.nil? || message.empty?
 
     message
   rescue JSON::ParserError => e

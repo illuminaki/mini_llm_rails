@@ -1,0 +1,21 @@
+<div class="message-group">
+  <% if message.role == 'user' %>
+    <!-- User Message -->
+    <div class="message user">
+      <div class="message-meta">
+        <strong>You</strong>
+        <span><%= format_chat_timestamp(message.created_at) %></span>
+      </div>
+      <div class="message-content"><%= message.content %></div>
+    </div>
+  <% else %>
+    <!-- Assistant Message -->
+    <div class="message assistant">
+      <div class="message-meta">
+        <strong>DeepSeek</strong>
+        <span><%= format_chat_timestamp(message.created_at) %></span>
+      </div>
+      <div class="message-content"><%= markdown(message.content) %></div>
+    </div>
+  <% end %>
+</div>

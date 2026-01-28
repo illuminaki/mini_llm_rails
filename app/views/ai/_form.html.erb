@@ -1,8 +1,14 @@
-<%= form_with url: ai_chat_path, method: :post, id: "chat-form" do |f| %>
-  <%= text_area_tag :prompt, "", rows: 3, required: true, 
-      placeholder: "Escribe tu pregunta aquí...", 
+<%= form_with url: ai_chat_path, method: :post, id: "chat-form", class: "chat-form", data: { turbo: true, action: "turbo:submit-start->loader#show turbo:submit-end->loader#hide" } do |f| %>
+  <%= text_area_tag :prompt, "", 
+      rows: 1, 
+      required: true, 
+      placeholder: "Type your message here...", 
       class: "chat-input",
-      autofocus: true %>
+      autofocus: true,
+      onkeydown: "if(event.keyCode==13 && !event.shiftKey){event.preventDefault(); this.form.requestSubmit();}" %>
   
-  <%= submit_tag "Enviar", class: "button", data: { turbo_submits_with: "Enviando..." } %>
+  <button type="submit" class="send-button">
+    Send
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+  </button>
 <% end %>

@@ -1,83 +1,63 @@
 # frozen_string_literal: true
 
+# Controller for AI chat interactions
 class AiController < ApplicationController
   def index
-    # Inicializar historial en sesión si no existe
-    session[:chat_history] ||= []
-    @chat_history = session[:chat_history]
+    @messages = Message.all
   end
 
   def chat
-    prompt = params[:prompt]
+    result = chat_service.call
 
-    # Inicializar historial
-    session[:chat_history] ||= []
-
-    if prompt.blank?
-      @error = "Por favor ingresa un prompt"
-      render turbo_stream: turbo_stream.replace(
-        "flash-messages",
-        partial: "ai/flash",
-        locals: { error: @error }
-      )
-      return
-    end
-
-    begin
-      client = OllamaClient.new
-      messages = [{ role: "user", content: prompt }]
-      
-      response = client.chat(messages: messages, stream: false)
-      
-      # Agregar al historial (usar string para timestamp para serialización)
-      session[:chat_history] << {
-        'prompt' => prompt,
-        'response' => response,
-        'timestamp' => Time.current.strftime("%H:%M:%S")
-      }
-      
-      @chat_history = session[:chat_history]
-      
-      # Renderizar con Turbo Stream
-      render turbo_stream: [
-        turbo_stream.replace("chat-history", partial: "ai/chat_history", locals: { chat_history: @chat_history }),
-        turbo_stream.replace("chat-form", partial: "ai/form"),
-        turbo_stream.replace("flash-messages", partial: "ai/flash", locals: { success: "Respuesta generada" })
-      ]
-    rescue OllamaClient::ConnectionError => e
-      @error = "Error de conexión: #{e.message}. Verifica que Ollama esté corriendo."
-      render turbo_stream: turbo_stream.replace(
-        "flash-messages",
-        partial: "ai/flash",
-        locals: { error: @error }
-      )
-    rescue OllamaClient::TimeoutError => e
-      @error = "Timeout: #{e.message}. El modelo puede estar tardando mucho."
-      render turbo_stream: turbo_stream.replace(
-        "flash-messages",
-        partial: "ai/flash",
-        locals: { error: @error }
-      )
-    rescue OllamaClient::OllamaError => e
-      @error = "Error de Ollama: #{e.message}"
-      render turbo_stream: turbo_stream.replace(
-        "flash-messages",
-        partial: "ai/flash",
-        locals: { error: @error }
-      )
-    rescue StandardError => e
-      @error = "Error inesperado: #{e.message}"
-      Rails.logger.error "Error en chat: #{e.class} - #{e.message}\n#{e.backtrace.join("\n")}"
-      render turbo_stream: turbo_stream.replace(
-        "flash-messages",
-        partial: "ai/flash",
-        locals: { error: @error }
-      )
+    if result.success?
+      @messages = Message.all
+      respond_to do |format|
+        format.turbo_stream { render_success_stream }
+        format.html { redirect_to root_path }
+      end
+    else
+      respond_to do |format|
+        format.turbo_stream { render_error_stream(result.error) }
+        format.html { redirect_to root_path, alert: result.error }
+      end
     end
   end
 
+  private
+
+  def chat_service
+    ChatService.new(prompt: params[:prompt])
+  end
+
+  def render_success_stream
+    if Message.count <= 2
+      # First interaction: Update the whole container to remove the "Hello" message
+      render turbo_stream: [
+        turbo_stream.update('chat-history', partial: 'ai/chat_history', locals: { messages: @messages }),
+        turbo_stream.replace('chat-form', partial: 'ai/form'),
+        turbo_stream.replace('flash-messages', partial: 'ai/flash', locals: { success: 'Respuesta generada' })
+      ]
+    else
+      # Subsequent interactions: Append only the new messages (User + Assistant)
+      new_messages = Message.last(2)
+      render turbo_stream: [
+        turbo_stream.append('chat-history', partial: 'ai/message', collection: new_messages),
+        turbo_stream.replace('chat-form', partial: 'ai/form'),
+        turbo_stream.replace('flash-messages', partial: 'ai/flash', locals: { success: 'Respuesta generada' })
+      ]
+    end
+  end
+
+  def render_error_stream(error)
+    render turbo_stream: turbo_stream.replace(
+      'flash-messages',
+      partial: 'ai/flash',
+      locals: { error: error }
+    )
+  end
+
   def clear_history
-    session[:chat_history] = []
-    redirect_to root_path, notice: "Historial limpiado"
+    Message.delete_all
+    redirect_to root_path, notice: 'Historial limpiado'
   end
 end
